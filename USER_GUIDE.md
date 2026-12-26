@@ -10,6 +10,12 @@
 
 En attendant la publication FDJ, les grilles du tirage clos restent figées. La mise à jour programmée peut être décalée. La flèche circulaire relit la dernière version publiée. Une date sans grilles antérieures n’a pas de bilan rétroactif. Les données en cache sont lisibles hors ligne. Garder la même installation de l’application pour conserver les grilles privées. Les effacer dans les réglages du navigateur ferait perdre cet historique. Le bouton d’export permet d’en garder une copie.
 
+## Combien de bons numéros aurais-je eus ?
+
+À l’ouverture de l’application, toucher le résumé sous le dernier résultat FDJ ou choisir **Suggestions**, puis **Bilan**. Les liens directs ouvrent le [bilan Loto](https://dublinx972-dotcom.github.io/eurolab/#bilan/loto) et le [bilan EuroMillions](https://dublinx972-dotcom.github.io/eurolab/#bilan/euromillions). Conserver la même installation pour retrouver les données privées.
+
+**Mes grilles sur cet appareil** apparaît en premier quand des grilles locales ont été enregistrées avant la clôture du tirage choisi. À défaut, le bilan identifie clairement la source publique. Si aucune série n’est disponible, il n’attribue aucun score. Chaque grille conserve sa position et ses correspondances en vert. Le numéro Chance ou les étoiles sont comptés séparément. Le meilleur résultat correspond à une seule grille, avec le complément comme départage. Le menu **Meilleures d’abord** change uniquement l’ordre d’affichage.
+
 ## Commencer par une question mesurable
 
 Pour tester par exemple l’intérêt de la diversification, sélectionner Loto, puis Backtest et M8. Entrer 2 000 candidates, cinq grilles, 48 tirages. Le témoin M0 est ajouté automatiquement. Cliquer sur le moteur dans le tableau pour lire ses résultats. Refaire le test sur EuroMillions en conservant la fenêtre propre à ce jeu. Les résultats restent exploratoires.

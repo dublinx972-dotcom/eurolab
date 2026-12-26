@@ -193,6 +193,15 @@ async function run() {
         const picks = q.locator(".picks .balls");
         const original = await picks.allTextContents();
         assert.equal(original.length, 3);
+        const numbers = await picks.evaluateAll((rows) =>
+          rows.map((r) =>
+            Array.from(r.querySelectorAll("b"), (b) => Number(b.textContent)),
+          ),
+        );
+        const expected = numbers.map((a) => [
+          a.slice(0, 5).filter((v) => db.rows.at(-1).nums.includes(v)).length,
+          a.slice(5).filter((v) => db.rows.at(-1).extra.includes(v)).length,
+        ]);
         instant = date + "T21:40:00Z";
         await q.clock.setFixedTime(new Date(instant));
         await q.reload();
@@ -216,12 +225,82 @@ async function run() {
           ),
         );
         await q.getByRole("button", { name: "Bilan", exact: true }).click();
-        await q.getByLabel("Grilles à comparer").selectOption("mine");
+        await q.locator(".resultsList .balls").nth(2).waitFor();
+        assert.equal(
+          await q.getByLabel("Grilles à comparer").inputValue(),
+          "mine",
+        );
+        assert.equal(new URL(q.url()).hash, "#bilan/" + g);
+        const lines = q.locator(".resultsList .checkedTicket");
+        assert.deepEqual(
+          await lines.locator(".balls").allTextContents(),
+          original,
+        );
+        for (const [j, [n, b]] of expected.entries()) {
+          const t = lines.nth(j);
+          assert.equal(
+            await t.locator(".row strong").textContent(),
+            "Grille n° " + (j + 1),
+          );
+          assert.equal(await t.locator(".match:not(.special)").count(), n);
+          assert.equal(await t.locator(".match.special").count(), b);
+          assert.equal(
+            await t.locator(".hitText b").textContent(),
+            n === 0
+              ? "Aucun bon numéro"
+              : n === 1
+                ? "1 bon numéro"
+                : n + " bons numéros",
+          );
+          assert.equal(
+            await t.locator(".hitText span").textContent(),
+            g === "loto"
+              ? b
+                ? "N° Chance trouvé"
+                : "N° Chance manqué"
+              : b === 0
+                ? "Aucune étoile"
+                : b === 1
+                  ? "1 étoile sur 2"
+                  : "2 étoiles sur 2",
+          );
+        }
+        assert.ok(
+          await q.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        );
+        await q.screenshot({
+          path: out + "/private-" + g + ".png",
+          fullPage: true,
+        });
+        await q.getByLabel("Ordre des grilles").selectOption("hits");
+        const best = [...expected].sort(
+          (a, b) => b[0] - a[0] || b[1] - a[1],
+        )[0];
+        assert.equal(
+          await lines.first().locator(".match:not(.special)").count(),
+          best[0],
+        );
+        assert.equal(
+          await lines.first().locator(".special.match").count(),
+          best[1],
+        );
+        await q.reload();
+        await q.locator(".whatIf").waitFor();
+        await q
+          .locator(".bottom")
+          .getByText("Accueil", { exact: true })
+          .click();
+        await q.locator(".gamecard." + g + " .outcomeLink").click();
         await q.locator(".resultsList .balls").nth(2).waitFor();
         assert.deepEqual(
-          (await q.locator(".resultsList .balls").allTextContents()).sort(),
-          original.sort(),
+          await lines.locator(".balls").allTextContents(),
+          original,
         );
+        await q
+          .getByRole("button", { name: "Prochain tirage", exact: true })
+          .click();
         await q.reload();
         await q
           .locator(".pickPanel")

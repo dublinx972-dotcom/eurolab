@@ -1,5 +1,9 @@
 # Mémoire scientifique
 
+## 26 décembre 2026 · lecture du bilan par grille
+
+Le résultat décrit le nombre de correspondances du quintet d’origine, puis les compléments de cette même grille. En cas d’égalité sur les deux comptes, le bilan indique le nombre de grilles ex æquo. La vue détaillée conserve les 50 positions des dix moteurs du Loto, tandis que les statistiques portent toujours sur les 42 grilles distinctes. Les résultats personnels restent hors de l’analyse publique. Le changement de présentation ne modifie aucune expérience.
+
 ## 26 décembre 2026 · premier résultat prospectif du Loto
 
 [Les dix sélections préalables](https://github.com/dublinx972-dotcom/eurolab/commit/a3f0f6d115bd04b4f9c466c2bfc367a8708f71bb) ont été contrôlées contre l’historique strictement antérieur au tirage. Résultat FDJ du 26 décembre, 1, 2, 33, 39, 48 et Chance 3. Les 50 propositions représentent 42 grilles distinctes. Sur celles-ci, 23 ont trouvé zéro numéro, 17 un seul et 2 en ont trouvé deux. Onze grilles comportent le bon numéro Chance. La moyenne atteint 0,500 numéro par grille contre 0,510 en théorie. Sur 92,40 € de mises fictives, le retour théorique serait de 35 €. Aucun achat. Un tirage ne permet aucune conclusion prédictive.

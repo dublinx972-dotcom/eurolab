@@ -32,6 +32,8 @@ import {
   download,
 } from "./format.ts";
 import { Balls, Metric, Note } from "./visuals.tsx";
+import { lineScore } from "./scoreboard.ts";
+import { onTime } from "../../../packages/suggestions/index.ts";
 import { sum } from "../../../packages/statistics/index.ts";
 import { verify } from "../../../packages/validation/index.ts";
 import { Download, ShieldCheck } from "lucide-react";
@@ -84,8 +86,11 @@ export function Parameters({
     </fieldset>
   );
 }
-export function Grids({ s }: { s: Sim }) {
+export function Grids({ s, rows }: { s: Sim; rows: Draw[] }) {
   const c = coverage(s.selected);
+  const draw = onTime(s.game, s.date, s.created)
+    ? rows.find((d) => d.date === s.date)
+    : undefined;
   return (
     <section className={"panel " + s.game}>
       <div className="row wrap">
@@ -112,17 +117,35 @@ export function Grids({ s }: { s: Sim }) {
         <Metric name="Quintets distincts" value={c.main} />
         <Metric name="Numéros couverts" value={c.balls} />
       </div>
+      {draw ? (
+        <>
+          <h4>Résultat FDJ du {day(draw.date)}</h4>
+          <Balls t={draw} g={s.game} />
+        </>
+      ) : (
+        <small>
+          {onTime(s.game, s.date, s.created)
+            ? "En attente du résultat FDJ du " + day(s.date)
+            : "Grilles hors délai pour ce tirage."}
+        </small>
+      )}
       {s.selected.map((t, i) => (
         <div className="ticket" key={i}>
           <div className="row wrap">
             <small>#{i + 1}</small>
-            <Balls t={t} g={s.game} />
+            <Balls t={t} g={s.game} draw={draw} />
             <small>
               {s.config.model === "M0"
                 ? "Uniforme"
                 : "Score " + fmt(t.score, 3)}
             </small>
           </div>
+          {draw && (
+            <div className="hitText">
+              {lineScore(s.game, t, draw).numbers} ·{" "}
+              {lineScore(s.game, t, draw).extra}
+            </div>
+          )}
           <details>
             <summary>Caractéristiques</summary>Somme {sum(t.nums)} · Amplitude{" "}
             {t.nums[4] - t.nums[0]} · {t.nums.filter((x) => x % 2 === 0).length}{" "}

@@ -1,4 +1,8 @@
-# État de reprise · EuroLab 0.2.0
+# État de reprise · EuroLab 0.2.1
+
+Le bilan par grille est accessible depuis l’accueil et par les liens directs du guide. Les grilles du téléphone sont prioritaires. Le sélecteur conserve l’accès aux sources publiques. Le détail reproduit chaque position, y compris si plusieurs séries contiennent la même grille. Les statistiques agrégées restent dédupliquées. Les calculs et les sélections antérieures sont inchangés.
+
+Les 33 tests Node, le typage strict et la compilation de production ont réussi. Les essais mobiles sur Chrome isolé ont vérifié les deux jeux, la persistance, le mode hors connexion, le passage de la clôture à la publication, la priorité aux grilles locales et la correspondance de chaque position avec le tirage officiel. Les tests à 320 et 393 pixels ne remplacent pas un essai sur iPhone physique.
 
 ## Suivi du 26 décembre au soir
 
