@@ -1,0 +1,17 @@
+{
+  "enabled": false,
+  "budgetEuro": 0,
+  "perGame": {
+    "euromillions": {
+      "budgetEuro": 0,
+      "maxExperiments": 1
+    },
+    "loto": {
+      "budgetEuro": 0,
+      "maxExperiments": 1
+    }
+  },
+  "maxMinutes": 6,
+  "autoPromotion": false,
+  "openPullRequest": false
+}

@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "game": {
+      "type": "string",
+      "enum": [
+        "euromillions",
+        "loto"
+      ]
+    },
+    "hypothesis": {
+      "type": "string"
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "string"
+    },
+    "reject": {
+      "type": "boolean"
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "type": "string",
+            "enum": [
+              "frequency",
+              "delay",
+              "sumDistance",
+              "spacing",
+              "adjacent",
+              "birthday",
+              "oddDistance",
+              "pairs"
+            ]
+          },
+          "power": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "weight": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "power",
+          "weight"
+        ]
+      }
+    }
+  },
+  "required": [
+    "game",
+    "hypothesis",
+    "rationale",
+    "limitations",
+    "reject",
+    "terms"
+  ]
+}
