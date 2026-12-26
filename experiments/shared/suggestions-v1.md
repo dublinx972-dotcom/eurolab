@@ -1,0 +1,11 @@
+# Sélection suivante · protocole S1
+
+26 décembre 2026 après le résultat du Loto. Il s’agit d’une nouvelle expérience exploratoire, distincte des campagnes de référence. Les engagements des dix moteurs pour le 26 ont déjà été examinés. Les cinq suggestions S1 ne seront évaluées que pour les tirages ultérieurs à leur publication, à commencer au plus tôt par le 28 décembre pour le Loto et le 29 pour EuroMillions.
+
+Hypothèse à explorer séparément par jeu : une sélection de cinq quintets diversifiés couvre-t-elle davantage de numéros gagnants distincts que les cinq grilles de M0 ? Suivre aussi la moyenne de correspondances par grille, les compléments, la grille exacte et les gains indicatifs. Comparaison descriptive à dates identiques. Aucune promotion ni décision anticipée.
+
+À chaque parution, comparer le résultat FDJ au contenu des sélections originales horodatées avant clôture. Dédupliquer les grilles complètes dans le bilan commun des dix moteurs. Distinguer les cinq propositions S1 des moteurs de base et des données personnelles du navigateur. Les dates sans preuve ou avec un historique discordant ne participent pas au calcul des performances.
+
+Pour le prochain tirage, réunir les cinq sorties de chaque moteur sur le même lot de 10 000 grilles issu de la graine datée, sans donnée future. Les propositions qui partagent le même quintet ne peuvent être retenues ensemble. Favoriser à chaque étape les numéros et compléments encore absents du portefeuille. Pour départager, utiliser la fréquence relative des boules dans le format courant et les performances passées des moteurs sur au plus 20 dates vérifiées, ramenées vers l’espérance avec un poids initial de 20 dates. Une grille partagée reçoit la moyenne des ajustements des moteurs concernés. Les égalités suivent l’ordre déterministe des moteurs. Aucun score n’est une probabilité personnalisée. Les modèles et seuils existants restent inchangés.
+
+Conserver les cinq suggestions originales, les paramètres, la version, les sources et l’empreinte de l’historique avant la clôture. Ne pas reconstituer rétroactivement les suggestions. Les preuves locales et simulations sur l’appareil sont présentées séparément et restent hors bilan public.
