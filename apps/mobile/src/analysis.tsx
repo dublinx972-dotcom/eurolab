@@ -542,6 +542,39 @@ export function Forward({
       </section>
       <section className="panel">
         <h3>Contrôles distants publiés</h3>
+        {report?.cumul && Object.keys(report.cumul.groups).length > 0 && (
+          <>
+            <h4>Suivi cumulé par version</h4>
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Modèle</th>
+                    <th>Tirages validés</th>
+                    <th>N° / grille</th>
+                    <th>Exactes</th>
+                    <th>Net estimé</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(report.cumul.groups).map(([m, v]) => (
+                    <tr key={m}>
+                      <td>{m}</td>
+                      <td>{v.n}</td>
+                      <td>{fmt(v.meanHits, 3)}</td>
+                      <td>{v.exact}</td>
+                      <td>
+                        {v.cost == null || v.gross == null
+                          ? "N/D"
+                          : money(v.gross - v.cost)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
         {report?.remoteProof && (
           <div className="history">
             <strong>

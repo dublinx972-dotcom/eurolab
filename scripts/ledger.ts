@@ -160,12 +160,27 @@ export async function after(g: Game, rows: Draw[]) {
       verified,
       hits: v.best.n,
       gross: v.gross,
+      cost: v.cost,
+      exact: v.exact,
+      meanHits: v.meanHits,
+      version: p.version,
       received: record.received,
       receipt: record.sha,
       hash: s.hash,
     });
   }
   return out;
+}
+export async function saveProgress(g: Game, record: unknown) {
+  if (!remote) return;
+  const uri = "/contents/progress/" + g + ".json";
+  const old = await api(uri + "?ref=ledger");
+  await api(uri, {
+    branch: "ledger",
+    sha: old?.sha,
+    message: "Bilan prospectif · " + g,
+    content: Buffer.from(JSON.stringify(record)).toString("base64"),
+  });
 }
 export async function checkHistory(g: Game) {
   if (!remote) return;

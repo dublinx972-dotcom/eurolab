@@ -46,6 +46,7 @@ export type Diagnostics = {
   metrics: Record<string, { mean: number; ci95: number[]; atLeastTwo: number }>;
 };
 export type Research = {
+  cumul?: import("../../../packages/validation/prospective.ts").Cumul;
   remoteProof?: {
     day: string;
     received: string;
