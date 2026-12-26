@@ -13,3 +13,7 @@ apps/mobile/public/db/
 *.tsbuildinfo
 *.xlsx
 *.xlsm
+
+experiments/*/*/folds.json
+experiments/*/*/summary.json
+

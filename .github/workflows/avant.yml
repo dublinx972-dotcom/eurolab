@@ -1,0 +1,33 @@
+name: Sélections avant tirage
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 13,16 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: preuves-quotidiennes
+  cancel-in-progress: false
+jobs:
+  preuve:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python scripts/fdj.py
+      - name: Enregistrer une seule preuve par jeu et par date
+        run: node scripts/ledger.ts --before
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EUROLAB_LEDGER: '1'

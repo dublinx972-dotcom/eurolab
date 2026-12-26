@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-26T13:47:43.909Z",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "arch": "x64",
+  "device": "ordinateur",
+  "result": [
+    {
+      "game": "euromillions",
+      "count": 139838160,
+      "checksum": 2214104200,
+      "enumerationMs": 787.4016999999999,
+      "ranking50kMs": 88.22340000000008,
+      "exactTop5Ms": 438.37930000000006,
+      "rssBefore": 59191296,
+      "rssAfter": 68427776,
+      "peakRssKiB": 68160
+    },
+    {
+      "game": "loto",
+      "count": 19068840,
+      "checksum": 320992140,
+      "enumerationMs": 222.0691999999999,
+      "ranking50kMs": 77.36180000000013,
+      "exactTop5Ms": 391.6615999999997,
+      "rssBefore": 68435968,
+      "rssAfter": 77205504,
+      "peakRssKiB": 76084
+    }
+  ]
+}

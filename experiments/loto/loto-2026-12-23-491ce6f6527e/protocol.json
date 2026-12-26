@@ -1,0 +1,29 @@
+{
+  "game": "loto",
+  "version": "0.1.0",
+  "config": {
+    "model": "M0",
+    "seed": 4910,
+    "k": 2000,
+    "final": 5,
+    "window": 156
+  },
+  "models": [
+    "M0",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10"
+  ],
+  "from": "2026-09-05",
+  "to": "2026-12-23",
+  "training": "Fenêtre glissante du même format, strictement antérieure",
+  "criterion": "Conservation complète en finale, test unilatéral contre K/N, Holm sur les dix moteurs",
+  "status": "exploratoire",
+  "finalTest": null
+}

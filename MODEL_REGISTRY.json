@@ -1,0 +1,28 @@
+{
+  "version": "0.1.0",
+  "autoPromotion": false,
+  "euromillions": {
+    "champion": "M0",
+    "window": 104,
+    "seed": 5012
+  },
+  "loto": {
+    "champion": "M0",
+    "window": 156,
+    "seed": 4910
+  },
+  "challengers": [
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10"
+  ],
+  "unavailable": {
+    "M1": "VBA non fourni"
+  }
+}

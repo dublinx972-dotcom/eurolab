@@ -1,0 +1,29 @@
+{
+  "game": "euromillions",
+  "version": "0.1.0",
+  "config": {
+    "model": "M0",
+    "seed": 5012,
+    "k": 2000,
+    "final": 5,
+    "window": 104
+  },
+  "models": [
+    "M0",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10"
+  ],
+  "from": "2026-07-14",
+  "to": "2026-12-25",
+  "training": "Fenêtre glissante du même format, strictement antérieure",
+  "criterion": "Conservation complète en finale, test unilatéral contre K/N, Holm sur les dix moteurs",
+  "status": "exploratoire",
+  "finalTest": null
+}
