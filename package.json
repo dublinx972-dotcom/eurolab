@@ -1,0 +1,31 @@
+{
+  "name": "eurolab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "bench": "node scripts/bench.ts",
+    "research": "node scripts/research.ts",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.562.0",
+    "idb-keyval": "^6.2.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "prettier": "^3.7.4"
+  }
+}

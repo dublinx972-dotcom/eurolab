@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+*.local
+*.log
+*.zip
+__pycache__/
+data/raw/
+data/*/*.json
+apps/mobile/public/db/
+.venv/
+.tmp/
+*.tsbuildinfo
+*.xlsx
+*.xlsm
