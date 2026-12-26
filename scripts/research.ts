@@ -22,6 +22,7 @@ import {
   updateCumul,
   type Cumul,
 } from "../packages/validation/prospective.ts";
+import { buildCycle } from "./cycle.ts";
 const reports: {
   id: string;
   game: Game;
@@ -65,11 +66,12 @@ for (const game of ids) {
     );
     const remoteProof = remote ? await pendingProof(game, paris().date) : null;
     const previous = await published("reports/" + game + "/" + id + ".json");
+    const cycle = await buildCycle(game, rows, end === source.length);
     if (previous) {
       const next = updateCumul(cumul, date, previous.forward ?? []);
       if (next !== cumul) await saveProgress(game, next);
       cumul = next;
-      const refreshed = { ...previous, diagnostics, remoteProof, cumul };
+      const refreshed = { ...previous, diagnostics, remoteProof, cumul, cycle };
       if (end === source.length) reports.push(refreshed);
       save("apps/mobile/public/db/" + game + "-report.json", refreshed);
       save("reports/" + game + "/" + date + "-registre.json", refreshed);
@@ -107,6 +109,7 @@ for (const game of ids) {
       date,
       diagnostics,
       remoteProof,
+      cycle,
       champion: "M0",
       hypothesis,
       protocol,
@@ -197,7 +200,7 @@ for (const game of ids) {
               (x.verified ? "horodatage vérifié" : "exclu") +
               " · " +
               x.hits +
-              " numéros · " +
+              (x.hits > 1 ? " numéros · " : " numéro · ") +
               euro(x.gross) +
               ".",
           )

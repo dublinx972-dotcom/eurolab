@@ -10,9 +10,13 @@ import {
   type Config,
 } from "../../../packages/models/index.ts";
 import { type Game, type Draw, rule } from "../../../packages/games/index.ts";
+import { propose, type Review } from "../../../packages/suggestions/index.ts";
 import { seal } from "../../../packages/validation/index.ts";
 export type Task = {
-  kind: "sim" | "full" | "back" | "seal";
+  kind: "sim" | "full" | "back" | "seal" | "suggest";
+  history?: Review[];
+  localSeed?: number;
+  auto?: boolean;
   game: Game;
   config: Config;
   draws: Draw[];
@@ -28,7 +32,19 @@ self.onmessage = async ({ data: t }: { data: Task }) => {
     const history = draws.filter(
       (d) => d.date < date && rule(game, d.date).version === r.version,
     );
-    if (kind === "back") {
+    if (kind === "suggest") {
+      send({ progress: 0.1 });
+      const release = await propose(
+        game,
+        draws,
+        t.history ?? [],
+        date,
+        t.auto ? "auto-appareil" : "appareil",
+        config.final,
+        t.localSeed,
+      );
+      send({ done: true, release });
+    } else if (kind === "back") {
       const tasks = schedule(draws, t.job!);
       for (let j = t.resume?.length ?? 0; j < tasks.length; j++) {
         const { i, model } = tasks[j];

@@ -36,13 +36,18 @@ export function save(path: string, obj: unknown) {
     typeof obj === "string" ? obj : JSON.stringify(obj, null, 2) + "\n",
   );
 }
-const apiRoot = "https://api.github.com/repos/" + process.env.GITHUB_REPOSITORY;
+const inspectPublic = !remote && process.env.EUROLAB_PUBLIC_READ === "1";
+const apiRoot =
+  "https://api.github.com/repos/" +
+  (inspectPublic ? "dublinx972-dotcom/eurolab" : process.env.GITHUB_REPOSITORY);
 async function api(path: string, body?: object) {
+  if (!remote && (!inspectPublic || body))
+    throw Error("Écriture distante interdite en local");
   const response = await fetch(apiRoot + path, {
     method: body ? "PUT" : "GET",
     headers: {
       Accept: "application/vnd.github+json",
-      Authorization: "Bearer " + process.env.GH_TOKEN,
+      ...(remote ? { Authorization: "Bearer " + process.env.GH_TOKEN } : {}),
       "Content-Type": "application/json",
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -70,8 +75,8 @@ export async function publish(path: string, value: unknown) {
     content: Buffer.from(JSON.stringify(value)).toString("base64"),
   });
 }
-async function receipt(path: string) {
-  if (!remote) return null;
+export async function receipt(path: string) {
+  if (!remote && !inspectPublic) return null;
   const commits = await api(
     "/commits?sha=ledger&per_page=2&path=" + encodeURIComponent(path),
   );

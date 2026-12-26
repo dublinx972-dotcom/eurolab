@@ -25,6 +25,7 @@ export type Sim = {
   created: string;
 };
 export type Local = {
+  suggestions?: import("../../../packages/suggestions/index.ts").Release[];
   config: Config;
   sims: Sim[];
   folds: Fold[];
@@ -46,6 +47,7 @@ export type Diagnostics = {
   metrics: Record<string, { mean: number; ci95: number[]; atLeastTwo: number }>;
 };
 export type Research = {
+  cycle?: import("../../../packages/suggestions/index.ts").Cycle;
   cumul?: import("../../../packages/validation/prospective.ts").Cumul;
   remoteProof?: {
     day: string;

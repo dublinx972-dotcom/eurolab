@@ -1,0 +1,294 @@
+.suggestLink {
+  margin: 18px 0 0;
+  width: 100%;
+  min-height: 46px;
+  color: var(--teal);
+  background: #14312f;
+  border-color: #24534a;
+  justify-content: space-between;
+}
+.cycle,
+.cycleSide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-content: start;
+}
+.cycle .asym {
+  align-items: start;
+}
+.cycleNav .tabs button {
+  min-height: 39px;
+}
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+}
+.pickPanel h3 {
+  color: var(--game);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.activity {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.activity:before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.pickPanel h2 {
+  display: block;
+  margin: 7px 0 3px;
+}
+.pickPanel h2:first-letter {
+  text-transform: uppercase;
+}
+.cycle select,
+.cycle input {
+  font-size: 16px;
+}
+.spread,
+.pickFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 14px 0 9px;
+}
+.spread b {
+  color: #d8e6f4;
+}
+.picks details {
+  border-top: 1px solid var(--border);
+}
+.picks summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: clamp(7px, 2.4vw, 25px);
+  padding: 13px 0;
+  list-style: none;
+}
+.picks summary::-webkit-details-marker {
+  display: none;
+}
+.picks summary > svg {
+  transition: transform 0.15s;
+}
+.picks details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.order {
+  color: #8d9eb2;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cycle .balls {
+  max-width: 385px;
+}
+.picks .balls {
+  margin: 0;
+  gap: min(1.45vw, 8px);
+  justify-content: space-between;
+}
+.picks .balls b {
+  font-size: clamp(12px, 4.7cqw, 17px);
+}
+.picks .balls.loto b {
+  width: min(14cqw, 45px);
+}
+.why {
+  font-size: 13px;
+  color: #c1d1e0;
+  line-height: 1.75;
+  padding: 2px 6px 12px;
+}
+.why p {
+  margin: 6px 0 2px;
+}
+.pickFoot {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin: 0 0 5px;
+}
+.receipt {
+  font-size: 12px;
+  gap: 5px;
+  text-decoration: none;
+  min-height: 36px;
+}
+.receipt:hover {
+  text-decoration: underline;
+}
+.explain summary {
+  font-size: 14px;
+  min-height: 42px;
+}
+.explain p,
+.cycleSide p {
+  font-size: 14px;
+}
+.cycleSide .primary,
+.recent button {
+  width: 100%;
+  min-height: 46px;
+  margin: 14px 0;
+}
+.recent button {
+  margin: 2px 0 0;
+}
+.statsline {
+  margin: 17px 0 10px;
+}
+.statsline strong {
+  font-size: 18px;
+}
+.cycle .scoremetrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.scoremetrics .metric span {
+  font-size: 12px;
+}
+.hist {
+  margin: 10px 0 12px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+.hist > div {
+  display: grid;
+  grid-template-columns: 50px 1fr 40px;
+  gap: 10px;
+  align-items: center;
+  color: #a6bad0;
+}
+.hist b {
+  text-align: right;
+  color: #e5eff9;
+}
+.hist > div > div {
+  height: 8px;
+  background: #1f303f;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.hist i {
+  display: block;
+  height: 100%;
+  background: var(--game);
+  border-radius: 5px;
+}
+.resultsList > div {
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+}
+.resultsList {
+  margin-top: 14px;
+}
+.resultsList .balls {
+  margin: 7px 0;
+}
+.resultsList .row b {
+  font-size: 13px;
+  color: var(--teal);
+  white-space: nowrap;
+}
+.balls.compared b:not(.match) {
+  opacity: 0.52;
+}
+.balls.compared .match {
+  background: var(--teal);
+  color: #08241f;
+}
+.balls.compared .match svg {
+  fill: var(--teal);
+  stroke: var(--teal);
+}
+.balls.compared.euromillions .match.special {
+  background: none;
+}
+.turn {
+  animation: swirl 0.8s linear infinite;
+}
+@keyframes swirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 740px) {
+  .cycle,
+  .cycleSide {
+    gap: 14px;
+  }
+  .picks summary {
+    gap: 9px;
+  }
+  .picks .balls {
+    gap: 4px;
+  }
+  .spread {
+    font-size: 12px;
+  }
+  .cycle .receipt {
+    font-size: 11.5px;
+  }
+  .picks .balls i {
+    width: 0;
+  }
+  .pickFoot .iconBtn {
+    border: 0;
+    width: 34px;
+  }
+  .cycleNav .tabs {
+    flex: 1;
+  }
+  .cycleNav .tabs button {
+    flex: 1;
+  }
+  .cycleNav .tabs button:first-child {
+    flex: 1.5;
+  }
+  .cycleNav .tabs button {
+    padding-inline: 7px;
+  }
+  .results .balls {
+    gap: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .picks summary {
+    gap: 5px;
+  }
+  .picks .balls {
+    gap: 3px;
+  }
+  .picks .balls b {
+    font-size: 11px;
+  }
+  .cycle .receipt {
+    font-size: 11px;
+  }
+  .cycle .metric {
+    padding: 9px;
+  }
+  .pickFoot small {
+    max-width: 80%;
+  }
+}

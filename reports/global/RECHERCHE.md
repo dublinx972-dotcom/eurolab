@@ -4,7 +4,7 @@ Aucune promotion. M0 reste la référence. Les résultats sont exploratoires et 
 
 EuroMillions · 2026-12-25 · M0 a obtenu 0.508 numéro par grille en moyenne.
 
-Loto · 2026-12-23 · M0 a obtenu 0.458 numéro par grille en moyenne.
+Loto · 2026-12-26 · M0 a obtenu 0.454 numéro par grille en moyenne.
 
 Les dix méthodes ont été réévaluées sur les deux jeux. Ne pas agréger les observations. Étude suivante proposée, sans promotion, sur la couverture de M8.
 

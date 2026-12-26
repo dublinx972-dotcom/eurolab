@@ -1,6 +1,12 @@
 # Mémoire scientifique
 
-## 26 décembre 2026
+## 26 décembre 2026 · premier résultat prospectif du Loto
+
+[Les dix sélections préalables](https://github.com/dublinx972-dotcom/eurolab/commit/a3f0f6d115bd04b4f9c466c2bfc367a8708f71bb) ont été contrôlées contre l’historique strictement antérieur au tirage. Résultat FDJ du 26 décembre, 1, 2, 33, 39, 48 et Chance 3. Les 50 propositions représentent 42 grilles distinctes. Sur celles-ci, 23 ont trouvé zéro numéro, 17 un seul et 2 en ont trouvé deux. Onze grilles comportent le bon numéro Chance. La moyenne atteint 0,500 numéro par grille contre 0,510 en théorie. Sur 92,40 € de mises fictives, le retour théorique serait de 35 €. Aucun achat. Un tirage ne permet aucune conclusion prédictive.
+
+Le [protocole S1](experiments/shared/suggestions-v1.md) a été enregistré après cette observation. Le tirage du 26 ne compte donc pas comme test de S1. Aucune suggestion rétroactive pour EuroMillions le 25. M0 reste la référence et les seuils sont inchangés.
+
+## 26 décembre 2026 · livraison initiale
 
 Les deux séries principales ont été contrôlées indépendamment. Les 17 archives ont été conservées localement par empreinte. Les résultats initiaux ont été publiés dans [le registre daté](https://github.com/dublinx972-dotcom/eurolab/tree/ledger/reports). Une analyse complémentaire utilise les caractéristiques retardées sur trois fenêtres externes, avec validation interne. Les classements sont exploratoires.
 
