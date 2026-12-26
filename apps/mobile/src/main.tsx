@@ -69,7 +69,9 @@ import {
 import "./styles.css";
 import "./suggestions.css";
 function linkedGame() {
-  const name = location.hash.match(/^#suggestions\/(loto|euromillions)$/)?.[1];
+  const name = location.hash.match(
+    /^#(?:suggestions|bilan)\/(loto|euromillions)$/,
+  )?.[1];
   return name as Game | undefined;
 }
 const pages: Record<string, typeof LayoutDashboard> = {
@@ -107,7 +109,8 @@ type Busy = {
 function App() {
   const [scope, setScope] = useState<Game | "global">(linkedGame() ?? "global"),
     [page, setPage] = useState(linkedGame() ? "Suggestions" : "Accueil"),
-    [menu, toggle] = useState(false);
+    [menu, toggle] = useState(false),
+    [bilan, openBilan] = useState(location.hash.startsWith("#bilan/"));
   const [bases, setBases] = useState<Both<Base>>(),
     [reports, setReports] = useState<Partial<Both<Research>>>({}),
     [local, setLocal] = useState(init);
@@ -140,6 +143,9 @@ function App() {
   }
   function nav(p: string, game?: Game | "global") {
     const target = game ?? scope;
+    const past = p === "Bilan";
+    openBilan(past);
+    if (past) p = "Suggestions";
     setScope(
       p === "Comparateur"
         ? "global"
@@ -149,7 +155,8 @@ function App() {
     );
     const section =
       p === "Suggestions"
-        ? "#suggestions/" + (target === "global" ? g : target)
+        ? (past ? "#bilan/" : "#suggestions/") +
+          (target === "global" ? g : target)
         : "";
     if (location.hash !== section)
       window.history.replaceState(
@@ -306,7 +313,11 @@ function App() {
     const timer = setInterval(refresh, 300000);
     const hash = () => {
       const name = linkedGame();
-      if (name) nav("Suggestions", name);
+      if (name)
+        nav(
+          location.hash.startsWith("#bilan/") ? "Bilan" : "Suggestions",
+          name,
+        );
     };
     window.addEventListener("hashchange", hash);
     document.addEventListener("visibilitychange", refresh);
@@ -544,7 +555,7 @@ function App() {
           <p>
             <i /> Calcul local
           </p>
-          EuroLab · v0.2.0
+          EuroLab · v0.2.1
         </div>
       </aside>
       <main>
@@ -566,7 +577,11 @@ function App() {
                 className={scope === k ? "active" : ""}
                 onClick={() =>
                   nav(
-                    k === "global" || page === "Comparateur" ? "Accueil" : page,
+                    k === "global" || page === "Comparateur"
+                      ? "Accueil"
+                      : bilan
+                        ? "Bilan"
+                        : page,
                     k,
                   )
                 }
@@ -639,6 +654,7 @@ function App() {
               bases={bases}
               local={local}
               research={reports}
+              personal={personal}
               go={nav}
             />
           )}
@@ -647,6 +663,8 @@ function App() {
               key={g}
               g={g}
               personal={personal[g]}
+              tab={bilan ? "past" : "next"}
+              change={(tab) => nav(tab === "past" ? "Bilan" : "Suggestions", g)}
               rows={rows}
               local={L}
               report={reports[g]}
@@ -730,7 +748,7 @@ function App() {
           {page === "Grilles" &&
             (L.sims.length ? (
               <>
-                <Grids s={L.sims[0]} />
+                <Grids s={L.sims[0]} rows={rows} />
                 {L.sims.slice(1).map((s) => (
                   <details key={s.created} className="panel">
                     <summary>
@@ -739,7 +757,7 @@ function App() {
                       })}{" "}
                       · {s.config.model}
                     </summary>
-                    <Grids s={s} />
+                    <Grids s={s} rows={rows} />
                   </details>
                 ))}
               </>

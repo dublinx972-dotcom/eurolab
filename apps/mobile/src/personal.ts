@@ -63,7 +63,11 @@ export async function collect(
       record(rows[i].date, { ...batch, label: "Scellée " + batch.label });
     else excluded++;
   }
-  for (const s of local.suggestions ?? []) {
+  const series = new Map<string, number>();
+  for (const s of [...(local.suggestions ?? [])].reverse()) {
+    const date = s.proposal.date;
+    const order = (series.get(date) ?? 0) + 1;
+    series.set(date, order);
     const p = s.proposal,
       i = positions.get(p.date);
     if (i === undefined) continue;
@@ -71,7 +75,9 @@ export async function collect(
       record(p.date, {
         ...asBatch(s),
         label:
-          p.revision === "auto-appareil" ? "Suivi automatique" : "Ma sélection",
+          p.revision === "auto-appareil"
+            ? "Suivi automatique"
+            : "Ma série " + order,
         origins: p.selected.map((t) => t.models),
       });
     } else excluded++;

@@ -33,7 +33,8 @@ import {
   download,
 } from "./format.ts";
 import type { Personal } from "./personal.ts";
-import { Balls, Metric, Note, GIcon } from "./visuals.tsx";
+import { Balls, Metric, Note, GIcon, ResultLink } from "./visuals.tsx";
+import { scoreSources, scoreboard } from "./scoreboard.ts";
 
 const stamp = (s: string) =>
   new Date(s).toLocaleString("fr-FR", {
@@ -177,12 +178,75 @@ function Score({
 }) {
   const a = useMemo(() => review(g, d, batches), [g, d, batches]),
     [limit, more] = useState(5);
-  if (!a) return null;
+  const result = useMemo(() => scoreboard(g, d, batches), [g, d, batches]);
+  const [byHits, sortByHits] = useState(false);
+  if (!a || !result) return null;
+  const { best, lines, ties } = result;
+  const listing = byHits
+    ? [...lines].sort((a, b) => b.n - a.n || b.b - a.b)
+    : lines;
   const ref = base && review(g, d, [base]),
-    best = a.items[0],
     maximum = Math.max(...a.distribution);
   return (
     <>
+      <section className="whatIf" aria-live="polite">
+        <small>
+          Meilleur résultat si vous aviez joué{" "}
+          {lines.length === 1
+            ? "cette grille"
+            : "ces " + fmt(lines.length) + " grilles"}
+        </small>
+        <strong>{best.numbers} sur 5</strong>
+        <span>{best.extra}</span>
+        {lines.length > 1 && (
+          <small>
+            {ties > 1
+              ? fmt(ties) + " grilles à égalité"
+              : "Meilleure grille · " + best.label + " · n° " + best.position}
+          </small>
+        )}
+      </section>
+      <div className="row wrap resultTitle">
+        <h4>Résultat par grille</h4>
+        {lines.length > 1 && (
+          <select
+            value={byHits ? "hits" : "order"}
+            aria-label="Ordre des grilles"
+            onChange={(e) => {
+              sortByHits(e.target.value === "hits");
+              more(5);
+            }}
+          >
+            <option value="order">Ordre d’origine</option>
+            <option value="hits">Meilleures d’abord</option>
+          </select>
+        )}
+      </div>
+      <small>Les bons numéros et les compléments trouvés sont en vert.</small>
+      <div className="resultsList">
+        {listing.slice(0, limit).map((t) => (
+          <div key={t.series + "-" + t.position} className="checkedTicket">
+            <div className="row wrap">
+              <strong>Grille n° {t.position}</strong>
+              <small>
+                {t.label}
+                {personal && batches.length > 1 ? " · " + stamp(t.created) : ""}
+              </small>
+            </div>
+            <Balls t={t.ticket} g={g} draw={d} />
+            <div className="hitText">
+              <b>{t.numbers}</b>
+              <span>{t.extra}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      {limit < lines.length && (
+        <button onClick={() => more(limit + 20)}>
+          Voir plus de grilles ({lines.length - limit})
+        </button>
+      )}
+      <h4>Statistiques des grilles distinctes</h4>
       <div className="statsline">
         <strong>
           {qty(a.distinct, "grille distincte", "grilles distinctes")}
@@ -192,7 +256,7 @@ function Score({
         </small>
       </div>
       <div className="metrics scoremetrics">
-        <Metric name="Meilleure grille¹" value={best.n + " + " + best.b} />
+        <Metric name="Meilleur résultat" value={best.n + " sur 5"} />
         <Metric
           name={g === "loto" ? "Avec le n° Chance" : "Avec les 2 étoiles"}
           value={a.plus + " / " + a.distinct}
@@ -201,8 +265,9 @@ function Score({
         <Metric name="Moyenne théorique" value={fmt(a.expected, 3)} />
       </div>
       <small>
-        ¹ Numéros + {games[g].extra.toLowerCase()}. Classement par nombre de
-        bons numéros, puis par complément.
+        Classement par nombre de bons numéros, puis par complément. Une même
+        grille peut apparaître dans plusieurs séries et ne compte qu’une fois
+        dans les statistiques.
       </small>
       <h4>Combien de bons numéros par grille ?</h4>
       <div
@@ -250,26 +315,6 @@ function Score({
           />
         )
       )}
-      <h4>Grilles enregistrées avant le tirage</h4>
-      <small>Les correspondances apparaissent en vert.</small>
-      <div className="resultsList">
-        {a.items.slice(0, limit).map((t, i) => (
-          <div key={i}>
-            <div className="row">
-              <small>{t.labels.join(" · ")}</small>
-              <b>
-                {t.n} + {t.b}
-              </b>
-            </div>
-            <Balls t={t} g={g} draw={d} />
-          </div>
-        ))}
-      </div>
-      {limit < a.distinct && (
-        <button onClick={() => more(limit + 20)}>
-          Voir plus de grilles ({a.distinct - limit})
-        </button>
-      )}
     </>
   );
 }
@@ -300,42 +345,7 @@ function Results({
   const d = rows.find((x) => x.date === target) ?? last;
   const r = reviews.find((x) => x.date === d.date),
     mine = personal?.byDate.get(d.date) ?? [];
-  const sources: {
-    id: string;
-    label: string;
-    batches: Batch[];
-    private?: boolean;
-  }[] = [];
-  if (r?.suggestion)
-    sources.push({
-      id: "s",
-      label: "Suggestions automatiques",
-      batches: [r.suggestion],
-    });
-  if (mine.length)
-    sources.push({
-      id: "mine",
-      label: "Mes grilles sur cet appareil",
-      batches: mine,
-      private: true,
-    });
-  if (r?.batches.length)
-    sources.push({
-      id: "all",
-      label: "Tous les moteurs · " + r.batches.length,
-      batches: r.batches,
-    });
-  mine.forEach((b, i) =>
-    sources.push({
-      id: "local" + i,
-      label: b.label + " · " + stamp(b.created),
-      batches: [b],
-      private: true,
-    }),
-  );
-  r?.batches.forEach((b) =>
-    sources.push({ id: b.label, label: "Moteur " + b.label, batches: [b] }),
-  );
+  const sources = scoreSources(g, d.date, r, mine);
   const active = sources.find((x) => x.id === source) ?? sources[0];
   return (
     <div className="asym">
@@ -404,7 +414,8 @@ function Results({
           <h3>Suivi automatique</h3>
           <p>
             Chaque résultat FDJ est comparé aux grilles conservées avant la
-            clôture. Les doublons ne comptent qu’une fois dans chaque bilan.
+            clôture. Chaque grille conserve son numéro dans sa série. Les
+            doublons ne comptent qu’une fois dans les statistiques.
           </p>
           <p>
             Choisissez les suggestions, les moteurs ou vos grilles personnelles
@@ -435,6 +446,8 @@ export function Suggestions({
   local,
   personal,
   report,
+  tab,
+  change,
   busy,
   reload,
   generate,
@@ -444,12 +457,13 @@ export function Suggestions({
   local: Local;
   personal?: Personal;
   report?: Research;
+  tab: "next" | "past";
+  change: (t: "next" | "past") => void;
   busy: boolean;
   reload: () => Promise<void>;
   generate: (amount: number, history: Review[]) => void;
 }) {
-  const [tab, change] = useState("next"),
-    [amount, setAmount] = useState("5"),
+  const [amount, setAmount] = useState("5"),
     [which, choose] = useState(""),
     [refreshing, refresh] = useState(false);
   const last = rows.at(-1)!,
@@ -534,6 +548,13 @@ export function Suggestions({
         />
       ) : (
         <>
+          <ResultLink
+            g={g}
+            draw={last}
+            report={report}
+            personal={personal}
+            open={() => change("past")}
+          />
           {!open && (
             <Note>
               En attente du résultat FDJ du {day(target)}. Les grilles sont

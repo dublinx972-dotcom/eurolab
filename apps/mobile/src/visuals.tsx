@@ -22,6 +22,8 @@ import {
 import { stats, sum, mean } from "../../../packages/statistics/index.ts";
 import { space } from "../../../packages/combinatorics/index.ts";
 import { compare } from "../../../packages/backtesting/index.ts";
+import { scoreboard, scoreSources } from "./scoreboard.ts";
+import type { Personal } from "./personal.ts";
 import {
   type Base,
   type Local,
@@ -236,17 +238,75 @@ export function Chart({ rows, g }: { rows: Draw[]; g: Game }) {
     </section>
   );
 }
+export function ResultLink({
+  g,
+  draw,
+  report,
+  personal,
+  open,
+}: {
+  g: Game;
+  draw: Draw;
+  report?: Research;
+  personal?: Personal;
+  open: () => void;
+}) {
+  const result = useMemo(() => {
+    const entry = report?.cycle?.reviews.find((x) => x.date === draw.date);
+    const source = scoreSources(
+      g,
+      draw.date,
+      entry,
+      personal?.byDate.get(draw.date),
+    )[0];
+    if (!source) return null;
+    const score = scoreboard(g, draw, source.batches);
+    return score && { ...score, source };
+  }, [g, draw, report, personal]);
+  if (!result || !personal) return null;
+  const { source, best, lines } = result;
+  return (
+    <button
+      className="outcomeLink"
+      onClick={open}
+      aria-label={"Résultats par grille · " + games[g].label}
+    >
+      <span>
+        <small>
+          {source.private
+            ? "Mes grilles"
+            : source.id === "s"
+              ? "Suggestions publiques"
+              : "Moteurs publics"}{" "}
+          · {day(draw.date)}
+        </small>
+        <strong>
+          {best.numbers} · {best.extra}
+        </strong>
+        <span>
+          {lines.length === 1
+            ? "Voir ma grille"
+            : "Meilleur résultat sur " + fmt(lines.length) + " grilles"}{" "}
+          · Détail
+        </span>
+      </span>
+      <ChevronRight size={18} />
+    </button>
+  );
+}
 export function Home({
   scope,
   bases,
   local,
   research,
+  personal,
   go,
 }: {
   scope: Game | "global";
   bases: Record<Game, Base>;
   local: Record<Game, Local>;
   research: Partial<Record<Game, Research>>;
+  personal: Partial<Record<Game, Personal>>;
   go: (p: string, g: Game) => void;
 }) {
   const list = scope === "global" ? ids : [scope],
@@ -295,6 +355,13 @@ export function Home({
               </div>
               <p className="sub">Dernier tirage FDJ · {day(d.date)}</p>
               <Balls t={d} g={g} />
+              <ResultLink
+                g={g}
+                draw={d}
+                report={research[g]}
+                personal={personal[g]}
+                open={() => go("Bilan", g)}
+              />
               <div className="row division">
                 <div>
                   <small>Prochain tirage habituel</small>

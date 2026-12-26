@@ -292,3 +292,118 @@
     max-width: 80%;
   }
 }
+
+.outcomeLink,
+.whatIf {
+  border: 1px solid #26554f;
+  background: linear-gradient(112deg, #12312f, #11242c);
+  color: #e7f7f5;
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+.outcomeLink {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  gap: 12px;
+}
+.outcomeLink > span,
+.whatIf {
+  display: grid;
+  gap: 3px;
+}
+.outcomeLink strong {
+  font-size: 15px;
+  letter-spacing: -0.24px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.outcomeLink small,
+.whatIf small {
+  font-size: 12px;
+  font-weight: 450;
+  color: #b1c9ca;
+}
+.outcomeLink > span > span,
+.outcomeLink > svg,
+.whatIf > span {
+  font-size: 13px;
+  color: var(--teal);
+}
+.whatIf {
+  margin: 16px 0 18px;
+  gap: 3px;
+}
+.whatIf strong {
+  font-size: clamp(20px, 4vw, 25px);
+  line-height: 1.25;
+  letter-spacing: -0.55px;
+}
+.whatIf > span {
+  font-weight: 650;
+  font-size: 15px;
+}
+.whatIf small:last-child {
+  margin-top: 2px;
+}
+.resultTitle {
+  margin: 10px 0;
+}
+.resultTitle h4 {
+  margin: 0;
+  font-size: 16px;
+}
+.cycle .resultTitle select {
+  margin: 0;
+  width: auto;
+  max-width: 100%;
+  font-size: 14px;
+  min-height: 40px;
+  padding-inline: 9px;
+}
+.checkedTicket .row strong {
+  font-size: 14px;
+}
+.checkedTicket .row small {
+  font-size: 12px;
+}
+.resultsList .checkedTicket {
+  padding: 14px 0;
+}
+.resultsList .checkedTicket .balls {
+  margin: 10px 0;
+}
+.hitText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  color: #c5d5e5;
+  font-size: 14px;
+}
+.hitText b {
+  color: var(--teal);
+  font-weight: 650;
+}
+.hitText span {
+  font-size: 13px;
+}
+.results .resultsList {
+  margin-top: 10px;
+}
+@media (max-width: 380px) {
+  .whatIf,
+  .outcomeLink {
+    padding: 12px;
+  }
+  .hitText {
+    font-size: 13px;
+    gap: 3px 8px;
+  }
+  .hitText span {
+    font-size: 12px;
+  }
+  .cycle .resultTitle select {
+    width: 100%;
+  }
+}
