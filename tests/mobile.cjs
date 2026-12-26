@@ -9,7 +9,7 @@ const server = spawn(process.execPath, ["scripts/serve.mjs"], {
   stdio: ["ignore", "pipe", "inherit"],
   windowsHide: true,
 });
-const url = "http://127.0.0.1:" + port + "/";
+const url = process.env.QA_SITE || "http://127.0.0.1:" + port + "/";
 const out = process.env.QA_DIR || ".tmp";
 fs.mkdirSync(out, { recursive: true });
 async function run() {
@@ -51,13 +51,47 @@ async function run() {
     await mobile("accueil");
     await p.screenshot({ path: out + "/mobile.png" });
     await p.locator(".gamebar").getByText("Loto", { exact: true }).click();
+    await click("Grilles suggérées et bilan");
+    await show("Générer mes grilles");
+    await mobile("suggestions Loto");
+    await p.screenshot({ path: out + "/suggestions.png", fullPage: true });
+    await click("Bilan");
+    await show("Bilan du tirage");
+    await mobile("bilan Loto");
+    await p.screenshot({ path: out + "/bilan.png", fullPage: true });
+    await click("Prochain tirage");
+    if (
+      await p.getByRole("button", { name: "Générer mes grilles" }).isEnabled()
+    ) {
+      await p.getByLabel("Nombre de grilles personnelles").fill("3");
+      await click("Générer mes grilles");
+      await show("Grilles enregistrées sur cet appareil");
+      assert.equal(await p.locator(".picks details").count(), 3);
+      await p.reload();
+      await show("Générer mes grilles");
+      assert.equal(await p.locator(".picks details").count(), 3);
+      await p.locator(".picks summary").first().click();
+      await show("Fréquence relative moyenne");
+      await mobile("sélection personnelle sauvegardée");
+    }
+    await p
+      .locator(".gamebar")
+      .getByText("EuroMillions", { exact: true })
+      .click();
+    await show("Générer mes grilles");
+    assert.equal(new URL(p.url()).hash, "#suggestions/euromillions");
+    assert.equal((await p.locator(".picks details").count()) === 3, false);
+    await mobile("suggestions EuroMillions");
+    await p.screenshot({ path: out + "/em.png", fullPage: true });
+    await p.locator(".gamebar").getByText("Loto", { exact: true }).click();
     await click("Simulation");
     await show("Loto · Prochain");
     await p.locator("fieldset select").selectOption("M3");
     await click("Lancer la simulation");
     await show("Quintets distincts");
     await mobile("grilles");
-    await click("Backtest");
+    await click("Menu");
+    await p.locator("nav").getByText("Backtest", { exact: true }).click();
     await p.getByLabel("Tirages à tester").fill("15");
     await click("Lancer le backtest");
     await click("Pause");
@@ -103,6 +137,110 @@ async function run() {
     await p.getByRole("button", { name: "Comparateur", exact: true }).click();
     await show("Espérance par grille");
     await mobile("comparateur");
+    if (!process.env.QA_SITE)
+      for (const g of ["loto", "euromillions"]) {
+        const isolated = await browser.newContext({
+          viewport: { width: 320, height: 740 },
+          hasTouch: true,
+          isMobile: true,
+          locale: "fr-FR",
+          timezoneId: "Europe/Paris",
+          serviceWorkers: "block",
+        });
+        const q = await isolated.newPage();
+        q.on("pageerror", (e) => errors.push(String(e)));
+        q.setDefaultTimeout(13000);
+        const db = JSON.parse(
+            fs.readFileSync("dist/db/" + g + ".json", "utf8"),
+          ),
+          date = db.rows.at(-1).date;
+        let published = false;
+        // L’horloge Playwright ne s’applique pas aux Web Workers.
+        let instant = date + "T12:00:00Z";
+        await q.clock.setFixedTime(new Date(instant));
+        await q.route("**/assets/worker-*.js", async (route) => {
+          const res = await route.fetch();
+          const clock =
+            "globalThis.Date=class extends Date{constructor(...a){super(...(a.length?a:[" +
+            JSON.stringify(instant) +
+            "]))} static now(){return this.parse(" +
+            JSON.stringify(instant) +
+            ")}};\n";
+          await route.fulfill({
+            response: res,
+            body: clock + (await res.text()),
+          });
+        });
+        await q.route("**/db/" + g + ".json", (route) =>
+          route.fulfill({
+            json: { ...db, rows: published ? db.rows : db.rows.slice(0, -1) },
+          }),
+        );
+        await q.goto(url + "#suggestions/" + g);
+        const generate = q.getByRole("button", { name: "Générer mes grilles" });
+        await q.getByLabel("Nombre de grilles personnelles").fill("3");
+        await generate.click();
+        await q
+          .getByText("Grilles enregistrées sur cet appareil", { exact: false })
+          .waitFor()
+          .catch(async (e) => {
+            console.log(
+              (await q.locator("main").innerText()).slice(0, 600),
+              errors,
+            );
+            throw e;
+          });
+        const picks = q.locator(".picks .balls");
+        const original = await picks.allTextContents();
+        assert.equal(original.length, 3);
+        instant = date + "T21:40:00Z";
+        await q.clock.setFixedTime(new Date(instant));
+        await q.reload();
+        await q
+          .getByText("En attente du résultat FDJ", { exact: false })
+          .waitFor();
+        assert.ok(await generate.isDisabled());
+        assert.deepEqual(await picks.allTextContents(), original);
+        published = true;
+        await q.reload();
+        await q
+          .locator(".pickPanel")
+          .getByText("Sur cet appareil", { exact: true })
+          .waitFor();
+        await picks.nth(4).waitFor();
+        const automatic = await picks.allTextContents();
+        assert.equal(automatic.length, 5);
+        assert.ok(
+          await q.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        );
+        await q.getByRole("button", { name: "Bilan", exact: true }).click();
+        await q.getByLabel("Grilles à comparer").selectOption("mine");
+        await q.locator(".resultsList .balls").nth(2).waitFor();
+        assert.deepEqual(
+          (await q.locator(".resultsList .balls").allTextContents()).sort(),
+          original.sort(),
+        );
+        await q.reload();
+        await q
+          .locator(".pickPanel")
+          .getByText("Sur cet appareil", { exact: true })
+          .waitFor();
+        assert.deepEqual(await picks.allTextContents(), automatic);
+        assert.ok(
+          (await q
+            .getByLabel("Sélection à afficher")
+            .locator("option")
+            .count()) <= 2,
+        );
+        console.log(
+          "OK",
+          g,
+          "génération avant clôture, attente, bilan privé, renouvellement automatique unique à 320 px",
+        );
+        await isolated.close();
+      }
     assert.deepEqual(errors, []);
     console.log("Tests d’intégration réussis");
   } finally {

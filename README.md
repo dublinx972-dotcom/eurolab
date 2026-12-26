@@ -2,7 +2,7 @@
 
 [Ouvrir l’application](https://dublinx972-dotcom.github.io/eurolab/) · [Installer sur iPhone](INSTALLATION.md) · [Guide](USER_GUIDE.md) · [Méthode](METHODOLOGY.md) · [Avancement](PROGRESS.md)
 
-Laboratoire de simulation en français pour EuroMillions et le Loto français. La version 0.1.0 utilise les archives officielles de la FDJ. L’application fonctionne sans compte, sans paiement et sans appel d’IA.
+Laboratoire de simulation en français pour EuroMillions et le Loto français. La version 0.2.0 utilise les archives officielles de la FDJ. L’application fonctionne sans compte, sans paiement et sans appel d’IA.
 
 | Jeu principal | Historique initial | Espace complet actuel | Dernier tirage de la livraison initiale |
 |---|---:|---:|---|
@@ -10,6 +10,12 @@ Laboratoire de simulation en français pour EuroMillions et le Loto français. L
 | Loto moderne | 2 851 | 19 068 840 | 23 décembre 2026 |
 
 Les états à jour se trouvent dans [le registre des rapports](https://github.com/dublinx972-dotcom/eurolab/tree/ledger/reports) et [les engagements avant tirage](https://github.com/dublinx972-dotcom/eurolab/tree/ledger/proofs). Les documents de la branche principale décrivent la livraison initiale.
+
+## Suggestions depuis le téléphone
+
+Accéder directement au [Loto](https://dublinx972-dotcom.github.io/eurolab/#suggestions/loto) ou à [EuroMillions](https://dublinx972-dotcom.github.io/eurolab/#suggestions/euromillions). Les rubriques **Prochain tirage** et **Bilan** permettent de consulter les cinq propositions publiques, de vérifier chaque correspondance et de créer une série personnelle.
+
+GitHub Actions prépare les bilans et les cinq grilles suivantes même lorsque tous les appareils sont éteints. Les sélections privées sont traitées uniquement sur le téléphone lors de la mise à jour des résultats. Aucune clé API n’est nécessaire. Les fréquences passées ne changent pas les probabilités du prochain tirage.
 
 ## Première expérience
 

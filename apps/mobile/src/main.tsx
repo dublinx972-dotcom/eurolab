@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { get, set } from "idb-keyval";
 import {
   LayoutDashboard,
+  ListChecks,
   FlaskConical,
   ChartColumn,
   ChartSpline,
@@ -59,9 +60,21 @@ import {
 } from "./format.ts";
 import { Home, Statistics, Comparator, Metric, Note } from "./visuals.tsx";
 import { Parameters, Grids, Results, Lab, Forward } from "./analysis.tsx";
+import { Suggestions } from "./suggestions.tsx";
+import { collect, type Personal } from "./personal.ts";
+import {
+  following,
+  type Release,
+} from "../../../packages/suggestions/index.ts";
 import "./styles.css";
+import "./suggestions.css";
+function linkedGame() {
+  const name = location.hash.match(/^#suggestions\/(loto|euromillions)$/)?.[1];
+  return name as Game | undefined;
+}
 const pages: Record<string, typeof LayoutDashboard> = {
   Accueil: LayoutDashboard,
+  Suggestions: ListChecks,
   Simulation: FlaskConical,
   Grilles: Layers3,
   Statistiques: ChartColumn,
@@ -92,8 +105,8 @@ type Busy = {
   rows: Fold[];
 };
 function App() {
-  const [scope, setScope] = useState<Game | "global">("global"),
-    [page, setPage] = useState("Accueil"),
+  const [scope, setScope] = useState<Game | "global">(linkedGame() ?? "global"),
+    [page, setPage] = useState(linkedGame() ? "Suggestions" : "Accueil"),
     [menu, toggle] = useState(false);
   const [bases, setBases] = useState<Both<Base>>(),
     [reports, setReports] = useState<Partial<Both<Research>>>({}),
@@ -134,24 +147,120 @@ function App() {
           ? g
           : target,
     );
+    const section =
+      p === "Suggestions"
+        ? "#suggestions/" + (target === "global" ? g : target)
+        : "";
+    if (location.hash !== section)
+      window.history.replaceState(
+        null,
+        "",
+        location.pathname + location.search + section,
+      );
     setPage(p);
     toggle(false);
     say("");
     window.scrollTo(0, 0);
   }
+  const [personal, setPersonal] = useState<Partial<Both<Personal>>>({});
+  const lastLoad = useRef(0),
+    loading = useRef(false),
+    loaded = useRef(false);
+  useEffect(() => {
+    if (!bases) return;
+    let cancelled = false;
+    const workers: Worker[] = [];
+    for (const k of ids) {
+      const draws = bases[k].rows,
+        value = local[k],
+        date = nextDate(k);
+      collect(k, draws, value, reports[k]?.cycle?.reviews)
+        .then((result) => {
+          if (cancelled) return;
+          setPersonal((prev) => ({ ...prev, [k]: result }));
+          if (
+            !result.byDate.size ||
+            following(k, draws.at(-1)!.date) !== date ||
+            value.suggestions?.some((s) => s.proposal.date === date)
+          )
+            return;
+          const worker = new Worker(new URL("./worker.ts", import.meta.url), {
+            type: "module",
+          });
+          workers.push(worker);
+          const failed = () => {
+            worker.terminate();
+            say(
+              "Calcul personnel indisponible pour " +
+                games[k].label +
+                ". Réessayez dans Suggestions.",
+            );
+          };
+          worker.onerror = failed;
+          worker.onmessage = ({ data }) => {
+            if (cancelled) return;
+            if (data.error) return failed();
+            if (!data.done) return;
+            worker.terminate();
+            const prior = mem.current[k].suggestions ?? [];
+            if (!prior.some((s) => s.proposal.date === date))
+              save(k, { suggestions: [data.release as Release, ...prior] });
+          };
+          const task: Task = {
+            kind: "suggest",
+            game: k,
+            draws,
+            date,
+            history: result.history,
+            config: { ...defaults(k), k: 10000, final: 5 },
+            auto: true,
+            localSeed: crypto.getRandomValues(new Uint32Array(1))[0],
+          };
+          worker.postMessage(task);
+        })
+        .catch(() => {
+          if (!cancelled)
+            say(
+              "Impossible de vérifier l’historique personnel de " +
+                games[k].label +
+                ".",
+            );
+        });
+    }
+    return () => {
+      cancelled = true;
+      workers.forEach((w) => w.terminate());
+    };
+  }, [
+    bases,
+    reports,
+    local.loto.sims,
+    local.loto.proofs,
+    local.loto.suggestions,
+    local.euromillions.sims,
+    local.euromillions.proofs,
+    local.euromillions.suggestions,
+  ]);
   async function load() {
+    if (loading.current) return;
+    loading.current = true;
+    lastLoad.current = Date.now();
     try {
       const b = {} as Both<Base>,
         s = {} as Both<Local>,
         a: Partial<Both<Research>> = {};
       await Promise.all(
         ids.map(async (k) => {
-          const res = await fetch("./db/" + k + ".json");
+          const res = await fetch("./db/" + k + ".json", { cache: "no-cache" });
           if (!res.ok) throw Error("Archives absentes. Exécuter l’import FDJ.");
           b[k] = await res.json();
-          s[k] = (await get("eurolab-v1-" + k)) ?? blank(k);
+          s[k] = loaded.current
+            ? mem.current[k]
+            : ((await get("eurolab-v1-" + k)) ?? blank(k));
           try {
-            const rr = await fetch("./db/" + k + "-report.json");
+            const rr = await fetch("./db/" + k + "-report.json", {
+              cache: "no-cache",
+            });
             if (rr.ok) a[k] = await rr.json();
           } catch {}
           const dates = new Map(b[k].rows.map((d) => [d.date, d]));
@@ -169,20 +278,48 @@ function App() {
             );
         }),
       );
-      mem.current = s;
-      setLocal(s);
+      if (!loaded.current) {
+        mem.current = s;
+        setLocal(s);
+        loaded.current = true;
+      }
+      setPersonal({});
       setBases(b);
       setReports(a);
     } catch (e) {
       say(String(e));
+    } finally {
+      loading.current = false;
     }
   }
   useEffect(() => {
     load();
-    const change = () => connect(navigator.onLine);
+    const refresh = () => {
+      if (
+        !document.hidden &&
+        !ref.current &&
+        navigator.onLine &&
+        Date.now() - lastLoad.current > 60000
+      )
+        load();
+    };
+    const timer = setInterval(refresh, 300000);
+    const hash = () => {
+      const name = linkedGame();
+      if (name) nav("Suggestions", name);
+    };
+    window.addEventListener("hashchange", hash);
+    document.addEventListener("visibilitychange", refresh);
+    const change = () => {
+      connect(navigator.onLine);
+      refresh();
+    };
     window.addEventListener("online", change);
     window.addEventListener("offline", change);
     return () => {
+      clearInterval(timer);
+      window.removeEventListener("hashchange", hash);
+      document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("online", change);
       window.removeEventListener("offline", change);
       ref.current?.terminate();
@@ -259,7 +396,18 @@ function App() {
           });
         if (data.done) {
           stop();
-          if (data.sim) {
+          if (data.release) {
+            save(k, {
+              suggestions: [
+                data.release,
+                ...(mem.current[k].suggestions ?? []),
+              ],
+            });
+            nav("Suggestions", k);
+            say(
+              "Grilles enregistrées sur cet appareil. Leur bilan apparaîtra après la publication FDJ.",
+            );
+          } else if (data.sim) {
             save(k, { sims: [data.sim, ...mem.current[k].sims] });
             nav("Grilles", k);
           } else if (data.proof) {
@@ -373,11 +521,11 @@ function App() {
         <nav>
           {Object.entries(pages).map(([p, Icon], i) => (
             <React.Fragment key={p}>
-              {[0, 4, 9].includes(i) && (
+              {[0, 6, 10].includes(i) && (
                 <small>
                   {i === 0
                     ? "ESPACE DE TRAVAIL"
-                    : i === 4
+                    : i === 6
                       ? "RECHERCHE"
                       : "SYSTÈME"}
                 </small>
@@ -396,7 +544,7 @@ function App() {
           <p>
             <i /> Calcul local
           </p>
-          EuroLab · v0.1.0
+          EuroLab · v0.2.0
         </div>
       </aside>
       <main>
@@ -492,6 +640,29 @@ function App() {
               local={local}
               research={reports}
               go={nav}
+            />
+          )}
+          {page === "Suggestions" && (
+            <Suggestions
+              key={g}
+              g={g}
+              personal={personal[g]}
+              rows={rows}
+              local={L}
+              report={reports[g]}
+              busy={!!busy}
+              reload={load}
+              generate={(amount, history) =>
+                start({
+                  kind: "suggest",
+                  game: g,
+                  draws: rows,
+                  date: nextDate(g),
+                  config: { ...defaults(g), k: 10000, final: amount },
+                  history,
+                  localSeed: crypto.getRandomValues(new Uint32Array(1))[0],
+                })
+              }
             />
           )}
           {page === "Comparateur" && (
@@ -785,7 +956,7 @@ function App() {
         </div>
       </main>
       <div className="bottom">
-        {["Accueil", "Simulation", "Statistiques", "Backtest", "Menu"].map(
+        {["Accueil", "Suggestions", "Simulation", "Statistiques", "Menu"].map(
           (p) => {
             const Icon = pages[p] ?? Menu;
             return (

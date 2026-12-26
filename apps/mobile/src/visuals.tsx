@@ -33,15 +33,20 @@ import {
 } from "./format.ts";
 export const GIcon = ({ g }: { g: Game }) =>
   g === "loto" ? <Clover size={20} /> : <Star size={20} />;
-export function Balls({ t, g }: { t: Ticket; g: Game }) {
+export function Balls({ t, g, draw }: { t: Ticket; g: Game; draw?: Ticket }) {
   return (
-    <div className={"balls " + g}>
+    <div className={"balls " + g + (draw ? " compared" : "")}>
       {t.nums.map((n) => (
-        <b key={n}>{n}</b>
+        <b key={n} className={draw?.nums.includes(n) ? "match" : ""}>
+          {n}
+        </b>
       ))}
       <i />
       {t.extra.map((n) => (
-        <b key={"x" + n} className="special">
+        <b
+          key={"x" + n}
+          className={"special" + (draw?.extra.includes(n) ? " match" : "")}
+        >
           {g === "euromillions" && <Star />}
           <span>{n}</span>
         </b>
@@ -300,6 +305,13 @@ export function Home({
                   <strong>{fmt(sp.total)}</strong>
                 </div>
               </div>
+              <button
+                className="suggestLink"
+                onClick={() => go("Suggestions", g)}
+              >
+                <span>Grilles suggérées et bilan</span>
+                <ChevronRight size={17} />
+              </button>
               <button className="link" onClick={() => go("Simulation", g)}>
                 Lancer une simulation <ChevronRight size={16} />
               </button>

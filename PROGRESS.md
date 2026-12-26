@@ -1,8 +1,16 @@
-# État de reprise · EuroLab 0.1.0
+# État de reprise · EuroLab 0.2.0
+
+## Suivi du 26 décembre au soir
+
+La base comprend désormais 2 852 tirages Loto modernes et 2 010 EuroMillions. Les dix sélections Loto originales du 26 ont été comparées à la sortie FDJ. Les prochains résultats permettront le premier contrôle prospectif des cinq suggestions S1. Les 27 tests Node couvrent les deux jeux. Le parcours de clôture et de renouvellement personnel a été rejoué en Chrome isolé à 320 pixels avec une horloge contrôlée. Les contrôles à 393 et 1 440 pixels incluent l’enregistrement et le fonctionnement hors connexion. Aucun iPhone physique utilisé pour ces tests. La publication serveur dépend des archives FDJ et des horaires effectifs de GitHub Actions.
+
+Les bilans sont disponibles dans le registre sous cycles par jeu et par date. Les sélections à venir sont sous suggestions. L’application interroge ces données via le rapport publié sur Pages, sans jeton. L’historique personnel reste dans IndexedDB.
+
+## Livraison initiale
 
 Livraison initiale du 26 décembre 2026. Le dépôt public est [dublinx972-dotcom/eurolab](https://github.com/dublinx972-dotcom/eurolab). L’application est [hébergée sur GitHub Pages](https://dublinx972-dotcom.github.io/eurolab/). La branche main contient le logiciel, les protocoles et les rapports de référence. La branche ledger reçoit les preuves, les bilans et la mémoire des campagnes programmées. Ne pas fusionner ces branches.
 
-## État par phase
+## État par phase lors de la livraison initiale
 
 | Phase | Réalisé | Limite ou prochaine vérification |
 |---|---|---|
@@ -29,4 +37,4 @@ Livraison initiale du 26 décembre 2026. Le dépôt public est [dublinx972-dotco
 
 Lire README.md, AGENTS.md et METHODOLOGY.md. Vérifier git status et les dernières exécutions Actions. Le dernier identifiant de révision se lit par git log et chaque expérience enregistre sa propre référence. Les fichiers de code sont dans apps/mobile, packages, scripts et research. Les livrables scientifiques sont dans reports, experiments, research et sur ledger. Les données générées, le cache ZIP, les dépendances, les plis détaillés et le build ne sont pas inclus dans Git.
 
-Priorité à la vérification du premier résultat Loto postérieur à la preuve du 26 décembre puis au prochain engagement EuroMillions. Contrôler le contenu distant de progress, reports et proofs. Confirmer l’absence de double comptage après relance. La liste des autres tâches figure dans ROADMAP.md et NEXT_EXPERIMENTS.md. Conserver les modèles en place tant qu’aucune preuve suffisante ne justifie leur remplacement.
+Contrôler les premières comparaisons de S1 avec M0 lors des tirages suivants pour chaque jeu. Contrôler le contenu distant de progress, reports et proofs. Confirmer l’absence de double comptage après relance. La liste des autres tâches figure dans ROADMAP.md et NEXT_EXPERIMENTS.md. Conserver les modèles en place tant qu’aucune preuve suffisante ne justifie leur remplacement.

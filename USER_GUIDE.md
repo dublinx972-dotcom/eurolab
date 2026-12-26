@@ -1,5 +1,15 @@
 # Utiliser EuroLab
 
+## Suivre les tirages sur iPhone
+
+1. Dans la barre du bas, toucher **Suggestions**, puis choisir **Loto** ou **EuroMillions**. On peut aussi toucher **Grilles suggérées et bilan** sur la carte du jeu.
+2. **Prochain tirage** affiche cinq grilles. Toucher une ligne pour voir les nombres de sorties et les moteurs qui l’ont proposée. L’horodatage public donne accès au dépôt où les grilles sont figées.
+3. Pour une sélection personnelle, régler le nombre de grilles puis toucher **Générer mes grilles**. La série est enregistrée automatiquement. Le sélecteur au-dessus des grilles permet de retrouver les autres séries du même tirage.
+4. Après le tirage, rouvrir l’application avec une connexion. **Bilan** propose les dates et les sources disponibles. Le vert indique les numéros et compléments trouvés. Une grille commune à plusieurs moteurs compte une seule fois dans le bilan groupé. Les gains sont fictifs.
+5. Le prochain lot public est calculé par GitHub Actions, même téléphone éteint. Sur l’appareil qui conserve vos grilles, l’ouverture de l’application met aussi à jour le bilan personnel et prépare cinq suggestions pour le prochain tirage ouvert. Le calcul se lance également si l’application est au premier plan lors d’une actualisation. Il n’y a aucun achat.
+
+En attendant la publication FDJ, les grilles du tirage clos restent figées. La mise à jour programmée peut être décalée. La flèche circulaire relit la dernière version publiée. Une date sans grilles antérieures n’a pas de bilan rétroactif. Les données en cache sont lisibles hors ligne. Garder la même installation de l’application pour conserver les grilles privées. Les effacer dans les réglages du navigateur ferait perdre cet historique. Le bouton d’export permet d’en garder une copie.
+
 ## Commencer par une question mesurable
 
 Pour tester par exemple l’intérêt de la diversification, sélectionner Loto, puis Backtest et M8. Entrer 2 000 candidates, cinq grilles, 48 tirages. Le témoin M0 est ajouté automatiquement. Cliquer sur le moteur dans le tableau pour lire ses résultats. Refaire le test sur EuroMillions en conservant la fenêtre propre à ce jeu. Les résultats restent exploratoires.
